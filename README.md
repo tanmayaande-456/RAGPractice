@@ -137,6 +137,9 @@ We use this agent to generate quizzes for the user after the user selects a diff
 create index IF not exists quiz_attempts_quiz_idx on public.quiz_attempts using btree (quiz_id, completed_at desc) TABLESPACE pg_default;
 
 Documents uploaded are stored in a supabase bucket
+RLS Policies:
+ - Users can upload their own files
+ - own files 
 
 ## Architecture
 ### Simple question answer:
@@ -162,6 +165,10 @@ pip install -r requirements.txt
 GROQ_API_KEY
 ### Run the application
 streamlit run rag.py
+
+## PGVector setup
+Supabase provides the pgvector extension.
+To enable, run this command in SQL editor -> create extension if not exists vector with schema extensions;
 
 ## Testing
 Extract PDF text ->	Text is successfully extracted with the page numbers
