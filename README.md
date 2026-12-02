@@ -35,10 +35,11 @@ The summarization is done by splitting the chunks of a document, summarizing the
 Quiz agent:
 We use this agent to generate quizzes for the user after the user selects a difficulty level and number of questions, default being 5 questions with medium difficulty. The quizzes are all stored in the database and are used by the user to analyse their progress.
 
-## Database setup
+## Database setup 
 Run supabase/schema.sql in the Supabase SQL editor
 Create the bucket
 Set streamlit secrets 
+Note: Not tested from scratch
 
 ## Supabase
 # Tables
