@@ -1,3 +1,12 @@
+-- Student Chatbot (RAGPractice) - Supabase setup
+-- Run this whole file once in the Supabase SQL editor on a NEW project.
+-- Order: extension -> tables -> signup trigger -> RLS + policies -> match_chunks -> storage bucket + policies.
+-- After running: set the app secret SUPABASE_STORAGE_BUCKET = documents (bucket name below).
+-- Platform triggers on storage.* and realtime.* are created by Supabase itself and are NOT part of this file.
+-- Embedding size 384 = sentence-transformers all-MiniLM-L6-v2. If you change the model, change it here too.
+
+begin;
+
 create extension if not exists vector with schema extensions;
 
 create table public.users (
@@ -16,7 +25,7 @@ create table public.chats (
   title text null,
   "userId" uuid null,
   constraint chats_pkey primary key (id),
-  constraint "chats_userId_fkey" foreign KEY ("userId") references users ("userId") on update CASCADE on delete CASCADE
+  constraint "chats_userId_fkey" foreign KEY ("userId") references public.users ("userId") on update CASCADE on delete CASCADE
 ) TABLESPACE pg_default;
 
 create table public.messages (
@@ -26,7 +35,7 @@ create table public.messages (
   role text null,
   content text null,
   constraint messages_pkey primary key (id),
-  constraint messages_chat_id_fkey foreign KEY (chat_id) references chats (id),
+  constraint messages_chat_id_fkey foreign KEY (chat_id) references public.chats (id),
   constraint messages_role_check check (
     (
       role = any (
@@ -46,7 +55,7 @@ create table public.documents (
   filesize bigint null,
   "userId" uuid null,
   constraint documents_pkey primary key (id),
-  constraint "documents_userId_fkey" foreign KEY ("userId") references users ("userId") on update CASCADE on delete CASCADE
+  constraint "documents_userId_fkey" foreign KEY ("userId") references public.users ("userId") on update CASCADE on delete CASCADE
 ) TABLESPACE pg_default;
 
 create table public.document_chunks (
@@ -54,17 +63,19 @@ create table public.document_chunks (
   document_id text not null,
   "userId" uuid not null,
   content text not null,
-  embedding extensions.vector not null,
+  embedding extensions.vector(384) not null,
   "Filename" text not null,
   pagenumber integer not null,
   created_at timestamp with time zone null default now(),
   constraint document_chunks_pkey primary key (id),
-  constraint document_chunks_document_id_fkey foreign KEY (document_id) references documents (id) on delete CASCADE
+  constraint document_chunks_document_id_fkey foreign KEY (document_id) references public.documents (id) on delete CASCADE
 ) TABLESPACE pg_default;
 
-create index IF not exists document_chunks_embedding_idx on public.document_chunks using ivfflat (embedding extensions.vector_cosine_ops)
-with
-  (lists = '100') TABLESPACE pg_default;
+-- Vector index: HNSW, not IVFFlat. An IVFFlat index created on an empty table is untrained and,
+-- with default settings, returns only a fraction of the matching rows (tested: 1 of 30).
+-- HNSW works from the first row. At very small scale you could also skip the index entirely.
+create index if not exists document_chunks_embedding_idx on public.document_chunks
+  using hnsw (embedding extensions.vector_cosine_ops);
 
 create table public.quizzes (
   id uuid not null default gen_random_uuid (),
@@ -88,7 +99,7 @@ create table public.quiz_attempts (
   total integer not null,
   completed_at timestamp with time zone not null default now(),
   constraint quiz_attempts_pkey primary key (id),
-  constraint quiz_attempts_quiz_id_fkey foreign KEY (quiz_id) references quizzes (id) on delete CASCADE
+  constraint quiz_attempts_quiz_id_fkey foreign KEY (quiz_id) references public.quizzes (id) on delete CASCADE
 ) TABLESPACE pg_default;
 
 create index IF not exists quiz_attempts_quiz_idx on public.quiz_attempts using btree (quiz_id, completed_at desc) TABLESPACE pg_default;
@@ -100,13 +111,13 @@ security definer
 set search_path = ''
 as $$
 begin
-  insert into public.users (id, email, name)
+  insert into public.users ("userId", email, name)
   values (
     new.id,
     new.email,
     new.raw_user_meta_data ->> 'name'
   )
-  on conflict (id) do nothing;
+  on conflict ("userId") do nothing;
   return new;
 end;
 $$;
@@ -116,80 +127,7 @@ drop trigger if exists on_auth_user_created on auth.users;
 -- TRIGGERS
 
 -- Insert user into users table from auth
-CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()
-
--- Live updates (subscriptions)
-CREATE TRIGGER tr_check_filters BEFORE INSERT OR UPDATE ON realtime.subscription FOR EACH ROW EXECUTE FUNCTION realtime.subscription_check_filters();
-
--- Validates bucket names whenever a storage bucket is inserted or its name is updated.
-CREATE TRIGGER enforce_bucket_name_length_trigger
-BEFORE INSERT OR UPDATE OF name ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.enforce_bucket_name_length();
-
--- Validates changes to a bucket's versioning status.
-CREATE TRIGGER enforce_versioning_status_transition
-BEFORE UPDATE OF versioning_status ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.enforce_versioning_status_transition();
-
--- Prevents storage buckets from being deleted
-CREATE TRIGGER protect_active_lifecycle_states
-BEFORE DELETE ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.protect_active_lifecycle_states();
-
--- Protects bucket control columns during bucket insertion using the service role.
-CREATE TRIGGER protect_bucket_control_insert
-BEFORE INSERT ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.protect_bucket_control_columns('service_role');
-
--- Protects lifecycle configuration columns when a bucket is updated.
-CREATE TRIGGER protect_bucket_control_update
-BEFORE UPDATE OF lifecycle_configuration, lifecycle_configuration_generation
-ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.protect_bucket_control_columns();
-
--- Enforces service-role permissions again.
-CREATE TRIGGER protect_bucket_control_update_role
-AFTER UPDATE OF lifecycle_configuration, lifecycle_configuration_generation
-ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.enforce_bucket_lifecycle_service_role('service_role');
-
--- Storage buckets can't be deleted without authorization
-CREATE TRIGGER protect_buckets_delete
-BEFORE DELETE ON storage.buckets
-FOR EACH STATEMENT
-EXECUTE FUNCTION storage.protect_delete();
-
--- Uses the lifecycle process when bucket lifecycle policies are inserted or updated.
-CREATE TRIGGER wake_lifecycle_on_policy_write
-AFTER INSERT OR UPDATE OF lifecycle_configuration_generation
-ON storage.buckets
-FOR EACH ROW
-EXECUTE FUNCTION storage.wake_lifecycle_state();
-
--- Uses the lifecycle process when versioning status changes and lifecycle configuration exists.
-CREATE TRIGGER wake_lifecycle_on_versioning_enable
-AFTER UPDATE OF versioning_status ON storage.buckets
-FOR EACH ROW
-WHEN (NEW.lifecycle_configuration IS NOT NULL)
-EXECUTE FUNCTION storage.wake_lifecycle_state();
-
--- Unauthorizaed user can't delete items from storage buckets
-CREATE TRIGGER protect_objects_delete
-BEFORE DELETE ON storage.objects
-FOR EACH STATEMENT
-EXECUTE FUNCTION storage.protect_delete();
-
--- Updating updated_at
-CREATE TRIGGER update_objects_updated_at
-BEFORE UPDATE ON storage.objects
-FOR EACH ROW
-EXECUTE FUNCTION storage.update_updated_at_column();
+CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
 
 -- RLS Policies
 
@@ -206,12 +144,12 @@ drop policy if exists "users: update own" on public.users;
 
 create policy "users: read own" on public.users
   for select to authenticated
-  using ((select auth.uid()) = id);
+  using ((select auth.uid()) = "userId");
 
 create policy "users: update own" on public.users
   for update to authenticated
-  using ((select auth.uid()) = id)
-  with check ((select auth.uid()) = id);
+  using ((select auth.uid()) = "userId")
+  with check ((select auth.uid()) = "userId");
 
 drop policy if exists "documents: own rows" on public.documents;
 
@@ -304,7 +242,7 @@ as $$
   from public.document_chunks dc
   where dc."userId" = match_user_id
   order by dc.embedding <=> query_embedding
-  limit least(greatest(match_count, 1), 15);
+  limit least(greatest(match_count, 1), 40);
 $$;
 
 grant execute on function public.match_chunks(extensions.vector, uuid, int)
@@ -327,12 +265,14 @@ create policy "Users can upload their own files" on storage.objects
   );
 
 create policy "own files" on storage.objects
-  for all to public
+  for all to authenticated
   using (
     bucket_id = 'documents'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   )
   with check (
     bucket_id = 'documents'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+
+commit;
