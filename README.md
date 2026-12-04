@@ -39,7 +39,7 @@ We use this agent to generate quizzes for the user after the user selects a diff
 Run supabase/schema.sql in the Supabase SQL editor
 Create the bucket
 Set streamlit secrets 
-Note: Not tested from scratch
+Note: Tested on a local Postgres with stand-in auth and storage, not on a live Supabase project
 
 ## Supabase
 # Tables
