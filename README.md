@@ -7,7 +7,7 @@ Supabase-> Database and file storage
 PGVector-> Vector database for document embeddings
 Sentence Transformers-> Generate document/query embeddings
 Groq-> LLM inference
-Llama 3.1 8B-> Answer generation
+openai/gpt-oss-20b (chat agent) and openai/gpt-oss-120b (quiz agent) via Groq-> Answer and quiz generation
 PyPDF-> PDF text extraction
 NLTK-> Sentence tokenization
 tiktoken-> Token counting
@@ -17,7 +17,7 @@ Upload PDF and TXT documents
 Split documents into sentence-based chunks
 Generate embeddings using all-MiniLM-L6-v2
 Retrieve relevant document chunks using PGVector
-Generate answers using Groq and Llama 3.1
+Generate answers using Groq (gpt-oss models)
 Create and switch between multiple chats
 Persist chats and messages using Supabase
 Store uploaded documents in Supabase Storage
@@ -29,7 +29,7 @@ Generate quizzes for the documents uploaded while picking the number of question
 
 ### Agents
 DocumentAgent:
-Message from the user goes to Groq API with a list of tools, the model answers the user or uses one of the tools. It stops after 6 rounds (steps) so as to not get stuck in a loop of trying to answer the users question. 
+Message from the user goes to Groq API with a list of tools, the model answers the user or uses one of the tools. It stops after 9 rounds (steps) so as to not get stuck in a loop of trying to answer the users question. 
 We use this agent to list all documents, search for specific documents, summarize a document, generate a quiz, list past quizzes, output quiz statistics
 The summarization is done by splitting the chunks of a document, summarizing them and then merging them into one summary
 Quiz agent:
@@ -67,12 +67,20 @@ Ensure that you have the following installed on your system
 - Git
 - Supabase account
 - Groq API key
+- A Supabase project (free tier works)
 ### Clone repository
-git clone https://github.com/tanmayaande-456/RAGPractice/edit/Testing
+git clone https://github.com/tanmayaande-456/RAGPractice.git
 ### Install dependencies
 pip install -r requirements.txt
-### Configure environment variables
-GROQ_API_KEY
+### Configure secrets
+Create `.streamlit/secrets.toml` (never commit it) with:
+```
+GROQ_API_KEY = "..."
+SUPABASE_URL = "..."
+SUPABASE_ANON_KEY = "..."          # the anon (public) key, NOT the service_role key
+SUPABASE_STORAGE_BUCKET = "documents"
+```
+On Streamlit Cloud, put the same four values in the app's Secrets settings.
 ### Run the application
 streamlit run rag.py
 
@@ -92,3 +100,23 @@ Handle nonexistent documents -> None is returned when the document does not exis
 Track chat token usage-> Token counts are calculated while excluding quiz messages.
 Detect duplicate documents	-> Existing documents are identified using their storage filenames.
 Handle nonexistent document hashes -> No document is returned when the hash does not exist
+
+### Run the tests
+Create a `.env` file (never commit it) with: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and for the isolation tests `TEST_USER2_EMAIL`, `TEST_USER2_PASSWORD` (two separate test users in Supabase).
+Then run: `python -m pytest tests/ -v`
+The tests that need Supabase are skipped when these variables are missing. The isolation tests check that one user cannot read another user's chats.
+
+## Evaluation (answer quality)
+`eval/questions.json` has 15 questions (12 from the Software Engineering notes, 3 that are not in the document and must be refused) with the keywords each answer must contain.
+Upload the Software Engineering PDF with the test user first, then run: `python eval/keyword_check.py`
+It needs `.env` with `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, `GROQ_API_KEY`. Use `--reference` to check the keywords against the expected answers without calling the model.
+Results are in `eval/results.md` (13/15 with the HNSW index; 10/12 in-document, 3/3 not-in-document).
+
+## Known gaps
+- The keyword check is exact-word matching, so some failures are correct answers with different wording.
+- Answers can vary between runs, because the agent writes its own search queries.
+- Answers sometimes show internal markers such as 【search_documents 0】.
+- CI skips the Supabase and isolation tests when secrets are missing, and the isolation secrets (TEST_USER2_*) are not set in the workflow yet.
+- The app, Supabase project and Groq key currently belong to the original author's accounts.
+- Search ignores the document when choosing candidates, so users with many documents can get fewer chunks from the target document in quizzes.
+- Ideas not done: re-ranking, hybrid (keyword + vector) search, rate-limit retry in the eval script.
