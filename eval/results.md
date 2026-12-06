@@ -82,7 +82,7 @@ PASS  3. What is Waterfall model?
 
 PASS  4. What is Software Engineering?
 
-FAIL  5. Why is Software Engineering important?
+FAIL  5. Why is Software Engineering important? REAL MISS (Weak answer)
        missing: ['discipline', 'quality', 'complex systems', 'time']
        got:     Software engineering is important because it gives developers a to building reliable, efficient, and maintainable software. - In Unit‑1 Software Engineering.pdf, page 1, the document states that “software engineering provides a structured approach to designing and developing software, which is crucial for creating reliable and efficient applications”【search_documents 0】. - Page 3 of the same file explains how modern systems are increasingly complex and require teams of specialists, highlighting the necessity of engineering principles to manage that complexity【search_documents 1】. - Page 2 discusses how skills in software engineering enable graduate students to develop scalable, secure, and user‑friendly applications such as WhatsApp and Uber, and how this knowledge is broadly applicable across industries【search_documents 2】.
 
@@ -96,7 +96,7 @@ PASS  9. What are Software Myths?
 
 PASS 10. What are the layers of Software Engineering?
 
-FAIL 11. What is a Software Process Framework?
+FAIL 11. What is a Software Process Framework? REAL MISS (Incomplete answer, no framework activities or umbrella activities)
        missing: ['framework activities', 'umbrella activities']
        got: A Software Process Framework is an organized, high‑level structure that combines processes, methods, and tools to guide the entire software development lifecycle. It provides the backbone for any software engineering project, ensuring that all necessary activities—such as requirements gathering, communication, risk management, quality assurance, and configuration management—are systematically covered and repeated as needed until the software meets required quality standards【Unit-1 Software Engineering.pdf — page 16】【Unit-1 Software Engineering.pdf — page 17】【Unit-1 Software Engineering.pdf — page 18】.
 
