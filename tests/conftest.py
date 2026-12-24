@@ -20,7 +20,7 @@ def fake_page(text):
 def client_and_user():
     missing = [name for name in REQUIRED if not os.environ.get(name)]
     if missing:
-        pytest.skip(f"Supabase test credentials not set: {', '.join(missing)}")
+        pytest.fail(f"Supabase test credentials not set: {', '.join(missing)}")
 
     client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"])
     auth = client.auth.sign_in_with_password({
@@ -35,7 +35,7 @@ def other_user():
     email = os.environ.get("TEST_USER2_EMAIL")
     password = os.environ.get("TEST_USER2_PASSWORD")
     if not email or not password:
-        pytest.skip("Set TEST_USER2_EMAIL and TEST_USER2_PASSWORD to run isolation tests")
+        pytest.fail("Set TEST_USER2_EMAIL and TEST_USER2_PASSWORD to run isolation tests")
 
     client = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_ANON_KEY"])
     user = client.auth.sign_in_with_password({"email": email, "password": password}).user
