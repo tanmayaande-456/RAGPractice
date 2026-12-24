@@ -158,3 +158,7 @@ def test_other_user_cannot_delete_chat(seeded, other_user):
 
     still_there = get_chats(seeded["client"], seeded["user_id"])
     assert seeded["chat"]["id"] in [c["id"] for c in still_there]
+
+def test_other_user_cannot_see_other_messages(seeded, other_user):
+    messages = get_messages(other_user["client"], other_user["messages"]["id"])
+    assert seeded["messages"]["id"] not in [m["id"] for m in messages]
