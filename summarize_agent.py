@@ -31,6 +31,9 @@ Rules:
   from list_documents, not its filename.
 - If a tool says several documents share a name, ask the user which one
   they mean (by upload date) instead of picking one.
+- Do not display internal retrieval markers, tool names, document IDs, chunk IDs, or debugging metadata in your answer.
+- Use the retrieved information to formulate a natural response.
+- If citations are required, use readable document references instead of internal system markers.
 """
 
 PAST_QUIZZES_TOOL = {
