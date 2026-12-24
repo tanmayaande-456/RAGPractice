@@ -1,7 +1,5 @@
 import pytest
-from unittest.mock import MagicMock
 from postgrest.exceptions import APIError
-import utils
 from utils import (
     count_tokens,
     load_text,

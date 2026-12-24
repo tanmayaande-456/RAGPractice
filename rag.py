@@ -8,8 +8,8 @@ from sentence_transformers import SentenceTransformer
 from groq import Groq
 import streamlit as st
 import nltk
-from nltk.tokenize import sent_tokenize
-from pypdf import PdfReader
+# from nltk.tokenize import sent_tokenize
+# from pypdf import PdfReader
 import tiktoken
 from utils import (
     count_tokens,

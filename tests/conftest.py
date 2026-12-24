@@ -4,7 +4,6 @@ import utils
 from unittest.mock import MagicMock
 import pytest
 from supabase import create_client
-from utils import loadpdf
 from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
