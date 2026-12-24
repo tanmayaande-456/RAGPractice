@@ -166,3 +166,7 @@ def test_other_user_cannot_see_other_messages(seeded, other_user):
 def test_other_user_cannot_see_other_documents(seeded, other_user):
     docs = get_documents(other_user["client"], seeded["user_id"])
     assert len(docs) == 0
+
+def test_other_user_cannot_access_other_chunks(seeded, other_user):
+    chunks = other_user["client"].table("document_chunks").select("*").eq("userId", seeded["user_id"]).execute()
+    assert chunks.data ==[]
