@@ -32,8 +32,8 @@ def client_and_user():
 
 @pytest.fixture(scope="session")
 def other_user():
-    email = os.environ.get("TEST_USER_EMAIL_2")
-    password = os.environ.get("TEST_USER_PASSWORD_2")
+    email = os.environ["TEST_USER_EMAIL_2"]
+    password = os.environ["TEST_USER_PASSWORD_2"]
     if not email or not password:
         pytest.fail("Set TEST_USER_EMAIL_2 and TEST_USER_PASSWORD_2 to run isolation tests")
 
