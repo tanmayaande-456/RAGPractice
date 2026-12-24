@@ -24,8 +24,14 @@ from utils import (
     insert_chunk_failed,
     create_chat
 )
-nltk.download('punkt')
-nltk.download('punkt_tab')
+
+@st.cache_resource
+def download_nltk():
+    nltk.download('punkt', quiet=True)
+    nltk.download('punkt_tab', quiet=True)
+    return True
+
+download_nltk()
 
 GROQ_API_KEY = st.secrets["GROQ_API_KEY"]
 SUPABASE_URL = st.secrets["SUPABASE_URL"]
