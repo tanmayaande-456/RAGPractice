@@ -162,3 +162,7 @@ def test_other_user_cannot_delete_chat(seeded, other_user):
 def test_other_user_cannot_see_other_messages(seeded, other_user):
     messages = get_messages(other_user["client"], seeded["chat"]["id"])
     assert len(messages) ==0
+
+def test_other_user_cannot_see_other_documents(seeded, other_user):
+    docs = get_documents(other_user["client"], seeded["documents"])
+    assert len(docs) == 0
