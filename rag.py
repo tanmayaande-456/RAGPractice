@@ -92,7 +92,7 @@ if st.session_state.user is not None:
             st.session_state.logged_out = True
             st.rerun()
 else:
-    st.title("Log in/Sign up")
+    st.title("Log in/Sign up") #
     login, signup = st.tabs(["Log in", "Sign up"])
     with login:
         st.header("Log in")
