@@ -201,7 +201,7 @@ def _validate_questions(raw_questions, limit, seen_pages):
             continue
 
         question = item.get("question")
-        options = item.get("options")
+        options = item.get("options") #
 
         if not question:
             problems.append(f"{label}: missing question text.")
