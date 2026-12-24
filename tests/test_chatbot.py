@@ -164,5 +164,5 @@ def test_other_user_cannot_see_other_messages(seeded, other_user):
     assert len(messages) ==0
 
 def test_other_user_cannot_see_other_documents(seeded, other_user):
-    docs = get_documents(other_user["client"], seeded["documents"])
+    docs = get_documents(other_user["client"], seeded["user_id"])
     assert len(docs) == 0
