@@ -138,5 +138,5 @@ def insert_chunk_failed(supabase, USER_ID, SUPABASE_STORAGE_BUCKET, document_id,
     return failed
 
 def clean_answer(answer):
-    answer = re.sub(re.sub(r'【[^】]*】', '', answer))
+    answer = re.sub(r'【[^】]*】', '', answer)
     return answer.strip()
