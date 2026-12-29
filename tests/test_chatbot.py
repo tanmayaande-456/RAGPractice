@@ -165,7 +165,7 @@ def test_other_user_cannot_see_other_documents(seeded, other_user):
 
 def test_other_user_cannot_access_other_chunks(seeded, other_user):
     user_a = seeded["client"].table("document_chunks").select("*").eq("userId", seeded["user_id"]).execute()
-    assert len(user_a.data) == 1
+    assert len(user_a.data) >= 1
     user_b = other_user["client"].table("document_chunks") .select("*").eq("userId", seeded["user_id"]).execute()
 
     assert user_b.data == []

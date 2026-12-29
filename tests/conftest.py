@@ -94,7 +94,7 @@ def seeded(client_and_user):
         "chunks": [chunk]
     }
 
-    # Cleanup runs even if tests fail
+    #Cleanup runs even if tests fail
     client.table("messages").delete().eq("chat_id", chat["id"]).execute()
     client.table("document_chunks").delete().eq("document_id", documents[0]["id"]).eq("userId", user_id).execute()
     client.table("chats").delete().eq("id", chat["id"]).execute()
