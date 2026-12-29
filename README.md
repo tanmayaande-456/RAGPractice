@@ -115,7 +115,6 @@ Results are in `eval/results.md` (13/15 with the HNSW index; 10/12 in-document, 
 ## Known gaps
 - The keyword check is exact-word matching, so some failures are correct answers with different wording.
 - Answers can vary between runs, because the agent writes its own search queries.
-- Answers sometimes show internal markers such as 【search_documents 0】.
 - The app, Supabase project and Groq key currently belong to the original author's accounts.
 - Search ignores the document when choosing candidates, so users with many documents can get fewer chunks from the target document in quizzes.
 - Ideas not done: re-ranking, hybrid (keyword + vector) search, rate-limit retry in the eval script.
