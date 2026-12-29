@@ -1,5 +1,3 @@
-import pytest
-from postgrest.exceptions import APIError
 from utils import (
     count_tokens,
     load_text,

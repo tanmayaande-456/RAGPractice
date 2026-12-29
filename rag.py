@@ -8,7 +8,6 @@ from sentence_transformers import SentenceTransformer
 from groq import Groq
 import streamlit as st
 import nltk
-import tiktoken
 from utils import (
     count_tokens,
     load_text,
