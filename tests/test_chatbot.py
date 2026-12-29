@@ -9,8 +9,10 @@ from utils import (
     get_document_by_id,
     get_chat_token_count,
     document_exists_by_hash,
-    loadpdf
+    loadpdf,
+    clean_answer
 )
+import re
 
 def test_load_text_decodes_utf8():
     data = "Hello, student!".encode("utf-8")
@@ -167,5 +169,9 @@ def test_other_user_cannot_access_other_chunks(seeded, other_user):
     user_a = seeded["client"].table("document_chunks").select("*").eq("userId", seeded["user_id"]).execute()
     assert len(user_a.data) >= 1
     user_b = other_user["client"].table("document_chunks") .select("*").eq("userId", seeded["user_id"]).execute()
-
     assert user_b.data == []
+
+def test_clean_answer():
+    answer = "Study chapter 1. 【search_documents 0】"
+    answer = clean_answer(answer)
+    assert re.search('【[^】]*】', answer)==False

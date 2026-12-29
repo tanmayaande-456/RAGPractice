@@ -1,6 +1,5 @@
 import hashlib
 import json
-from io import BytesIO
 from supabase import create_client
 import extra_streamlit_components as stx
 
@@ -22,7 +21,8 @@ from utils import (
     get_messages,
     document_exists_by_hash,
     insert_chunk_failed,
-    create_chat
+    create_chat,
+    clean_answer
 )
 
 @st.cache_resource
@@ -475,7 +475,8 @@ if query:
             except Exception as e:
                 answer = f"Something went wrong: {e}"
                 status.update(label="Failed", state="error")
-        answer = re.sub(r'【[^】]*】', '', response.content)
+        # answer = re.sub(r'【[^】]*】', '', answer)
+        answer = clean_answer(answer)
         st.markdown(answer)
 
     save_message(current_chat_id, "assistant", answer)

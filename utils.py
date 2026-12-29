@@ -3,6 +3,7 @@ from io import BytesIO
 import tiktoken
 from nltk.tokenize import sent_tokenize
 from pypdf import PdfReader
+import re
 
 encoding = tiktoken.get_encoding("gpt2")
 
@@ -135,3 +136,7 @@ def insert_chunk_failed(supabase, USER_ID, SUPABASE_STORAGE_BUCKET, document_id,
         except Exception:
             failed.append(name)
     return failed
+
+def clean_answer(answer):
+    answer = re.sub(re.sub(r'【[^】]*】', '', answer))
+    return answer.strip()

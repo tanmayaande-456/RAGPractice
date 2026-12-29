@@ -104,7 +104,6 @@ Handle nonexistent document hashes -> No document is returned when the hash does
 ### Run the tests
 Create a `.env` file (never commit it) with: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and for the isolation tests `TEST_USER_EMAIL_2`, `TEST_USER_PASSWORD_2` (two separate test users in Supabase).
 Then run: `python -m pytest tests/ -v`
-The tests that need Supabase are skipped when these variables are missing. The isolation tests check that one user cannot read another user's chats.
 
 ## Evaluation (answer quality)
 `eval/questions.json` has 15 questions (12 from the Software Engineering notes, 3 that are not in the document and must be refused) with the keywords each answer must contain.
