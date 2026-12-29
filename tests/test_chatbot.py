@@ -174,4 +174,4 @@ def test_other_user_cannot_access_other_chunks(seeded, other_user):
 def test_clean_answer():
     answer = "Study chapter 1. 【search_documents 0】"
     answer = clean_answer(answer)
-    assert re.search('【[^】]*】', answer)==False
+    assert re.search('【[^】]*】', answer) is None
