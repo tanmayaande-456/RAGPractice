@@ -74,8 +74,8 @@ def seeded(client_and_user):
     client.table("documents").insert(documents).execute()
 
     chunk = {
-        "id": f"{seeded_document_id}_0",
-        "document_id": seeded_document_id,
+        "id": f"{documents[id]}_0",
+        "document_id": documents[id],
         "userId": user_id,
         "content": "This is a test chunk belonging to User A.",
         "embedding": [0.1] * 384,
