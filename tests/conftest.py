@@ -73,16 +73,30 @@ def seeded(client_and_user):
     ]
     client.table("documents").insert(documents).execute()
 
+    chunk = {
+        "id": f"{seeded_document_id}_0",
+        "document_id": seeded_document_id,
+        "userId": user_id,
+        "content": "This is a test chunk belonging to User A.",
+        "embedding": [0.1] * 384,
+        "Filename": documents[0]["original_filename"],
+        "pagenumber": 1
+    }
+
+    client.table("document_chunks").insert(chunk).execute()
+
     yield {
         "client": client,
         "user_id": user_id,
         "chat": chat,
         "messages": messages,
         "documents": documents,
+        "chunks": [chunk]
     }
 
     # Cleanup runs even if tests fail
     client.table("messages").delete().eq("chat_id", chat["id"]).execute()
+    client.table("document_chunks").delete().eq("document_id", seeded_document_id).eq("userId", user_id).execute()
     client.table("chats").delete().eq("id", chat["id"]).execute()
     for doc in documents:
         client.table("documents").delete().eq("id", doc["id"]).eq("userId", user_id).execute()
