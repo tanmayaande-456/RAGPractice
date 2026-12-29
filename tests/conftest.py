@@ -96,7 +96,7 @@ def seeded(client_and_user):
 
     # Cleanup runs even if tests fail
     client.table("messages").delete().eq("chat_id", chat["id"]).execute()
-    client.table("document_chunks").delete().eq("document_id", seeded_document_id).eq("userId", user_id).execute()
+    client.table("document_chunks").delete().eq("document_id", documents[0]["id"]).eq("userId", user_id).execute()
     client.table("chats").delete().eq("id", chat["id"]).execute()
     for doc in documents:
         client.table("documents").delete().eq("id", doc["id"]).eq("userId", user_id).execute()
