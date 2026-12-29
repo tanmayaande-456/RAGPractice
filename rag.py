@@ -8,6 +8,7 @@ from sentence_transformers import SentenceTransformer
 from groq import Groq
 import streamlit as st
 import nltk
+import re
 from utils import (
     count_tokens,
     load_text,
@@ -474,6 +475,7 @@ if query:
             except Exception as e:
                 answer = f"Something went wrong: {e}"
                 status.update(label="Failed", state="error")
+        answer = re.sub(r'【[^】]*】', '', response.content)
         st.markdown(answer)
 
     save_message(current_chat_id, "assistant", answer)
