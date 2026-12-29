@@ -102,7 +102,7 @@ Detect duplicate documents	-> Existing documents are identified using their stor
 Handle nonexistent document hashes -> No document is returned when the hash does not exist
 
 ### Run the tests
-Create a `.env` file (never commit it) with: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and for the isolation tests `TEST_USER2_EMAIL`, `TEST_USER2_PASSWORD` (two separate test users in Supabase).
+Create a `.env` file (never commit it) with: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `TEST_USER_EMAIL`, `TEST_USER_PASSWORD`, and for the isolation tests `TEST_USER_EMAIL_2`, `TEST_USER_PASSWORD_2` (two separate test users in Supabase).
 Then run: `python -m pytest tests/ -v`
 The tests that need Supabase are skipped when these variables are missing. The isolation tests check that one user cannot read another user's chats.
 
