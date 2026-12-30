@@ -646,7 +646,7 @@ class DocumentAgent:
                 return self.tool_summarize_document(doc_id)
             if name == "generate_quiz":
                 return self.tool_generate_quiz(
-                    arguments.get("filename", ""),
+                    doc_id,
                     arguments.get("num_questions", 5),
                     arguments.get("topic"),
                     arguments.get("difficulty", "medium"),
@@ -659,16 +659,16 @@ class DocumentAgent:
         except Exception as e:
             return f"Tool '{name}' failed: {e}"
 
-    def run(self, user_query, doc_id=None, history=None, max_steps=9, on_step=None):
+    def run(self, user_query, document_id=None, history=None, max_steps=9, on_step=None):
         """
         history: list of {"role": "user"|"assistant", "content": str} from the
                  current chat (tool turns are not persisted).
         on_step: optional callback(tool_name, arguments) for UI feedback.
                  Quiz agent steps arrive prefixed with "quiz_agent.".
         """
-        if not doc_id:
+        if not document_id:
             return "Please select a document before starting the chat."
-        selected_document, error = self._resolve_document(doc_id)
+        selected_document, error = self._resolve_document(document_id)
         if selected_document is None:
             return error
         self._on_step = on_step
