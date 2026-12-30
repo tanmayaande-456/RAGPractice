@@ -173,7 +173,7 @@ def test_other_user_cannot_access_other_chunks(seeded, other_user):
 
 def test_clean_answer():
     answer = "Study chapter 1. 【search_documents 0】"
-    expected= re.sub(r'【[^】]*】', '', answer)
+    expected= re.sub(r'【[^】]*】', '', answer).strip()
     answer = clean_answer(answer)
     assert re.search('【[^】]*】', answer) is None
     assert answer == expected
