@@ -737,7 +737,7 @@ class DocumentAgent:
                 if on_step:
                     on_step(call.function.name, arguments)
 
-                result = self._call_tool(call.function.name, arguments)
+                result = self._call_tool(call.function.name, arguments, selected_document)
 
                 messages.append(
                     {
