@@ -442,8 +442,8 @@ class QuizAgent:
                 messages=messages,
                 tools=QUIZ_AGENT_TOOLS,
                 tool_choice="auto",
-                include_reasoning=False,
-                temperature=0.2,
+                # include_reasoning=False,
+                # temperature=0.2,
             )
 
             message = response.choices[0].message
