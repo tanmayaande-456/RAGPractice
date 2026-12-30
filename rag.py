@@ -141,11 +141,12 @@ st.title("Chatbot")
 MAX_TOKENS = 100000
 
 
-def save_message(chat_id, role, content):
+def save_message(chat_id, role, content, document_id=None):
     supabase.table("messages").insert({
         "chat_id": chat_id,
         "role": role,
         "content": content,
+        "document_id": document_id
     }).execute()
 
 
@@ -448,6 +449,26 @@ if chat_tokens >= MAX_TOKENS:
     st.error("Token limit reached. Please create a new chat.")
     st.stop()
 
+
+chat_documents = get_documents(supabase, USER_ID)
+
+if chat_documents:
+    selected_chat_doc = st.selectbox(
+        "Chat with a document",
+        chat_documents,
+        format_func=lambda d: (
+            f"{d['original_filename']} ({d['uploaded_at'][:10]})"
+        ),
+        key="chat_document_selector",
+    )
+
+    selected_chat_doc_id = selected_chat_doc["id"]
+
+else:
+    selected_chat_doc_id = None
+    st.info("Upload a document before starting a chat.")
+
+
 query = st.chat_input("Ask something about the document...")
 
 if query:
@@ -455,7 +476,7 @@ if query:
         st.error("This message would exceed the token limit. Please create a new chat.")
         st.stop()
 
-    save_message(current_chat_id, "user", query)
+    save_message(current_chat_id, "user", query, selected_chat_doc_id)
 
     with st.chat_message("user"):
         st.markdown(query)
@@ -467,7 +488,8 @@ if query:
             try:
                 answer = agent.run(
                     query,
-                    history=[m for m in messages if m["role"] != "quiz"],
+                    document_id=selected_chat_doc_id,
+                    history=[m for m in messages if m.get("document_id") == selected_chat_doc_id and m["role"] != "quiz"],
                     on_step=on_step,
                 )
                 status.update(label="Done", state="complete")
@@ -477,7 +499,7 @@ if query:
         answer = clean_answer(answer)
         st.markdown(answer)
 
-    save_message(current_chat_id, "assistant", answer)
+    save_message(current_chat_id, "assistant", answer, selected_chat_doc_id)
 
     if agent.last_quiz:
         save_message(current_chat_id, "quiz", json.dumps(agent.last_quiz))

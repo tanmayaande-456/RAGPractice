@@ -214,7 +214,13 @@ class DocumentAgent:
             )
         return "Uploaded documents:\n" + "\n".join(lines)
 
-    def tool_search_documents(self, query, match_count=8):
+    def tool_search_documents(self, query, match_count=8, doc_id=None):
+        if not doc_id:
+            return "Please select a document before searching."
+        document, error = self._resolve_document(doc_id)
+        if document is None:
+            return error
+
         try:
             match_count = int(match_count)
         except (TypeError, ValueError):
@@ -229,6 +235,7 @@ class DocumentAgent:
                 "query_embedding": query_embedding.tolist(),
                 "match_user_id": self.user_id,
                 "match_count": match_count,
+                "match_document": document['id']
             },
         ).execute()
 
@@ -624,19 +631,19 @@ class DocumentAgent:
             f"answers.\n\nQuestions asked:\n{preview}"
         )
 
-    def _call_tool(self, name, arguments):
+    def _call_tool(self, name, arguments, doc):
         try:
+            doc_id = doc['id']
             if name == "list_documents":
                 return self.tool_list_documents()
             if name == "search_documents":
                 return self.tool_search_documents(
                     arguments.get("query", ""),
                     arguments.get("match_count", 5),
+                    doc_id
                 )
             if name == "summarize_document":
-                return self.tool_summarize_document(
-                    arguments.get("filename", "")
-                )
+                return self.tool_summarize_document(doc_id)
             if name == "generate_quiz":
                 return self.tool_generate_quiz(
                     arguments.get("filename", ""),
@@ -652,16 +659,28 @@ class DocumentAgent:
         except Exception as e:
             return f"Tool '{name}' failed: {e}"
 
-    def run(self, user_query, history=None, max_steps=9, on_step=None):
+    def run(self, user_query, doc_id=None, history=None, max_steps=9, on_step=None):
         """
         history: list of {"role": "user"|"assistant", "content": str} from the
                  current chat (tool turns are not persisted).
         on_step: optional callback(tool_name, arguments) for UI feedback.
                  Quiz agent steps arrive prefixed with "quiz_agent.".
         """
+        if not doc_id:
+            return "Please select a document before starting the chat."
+        selected_document, error = self._resolve_document(doc_id)
+        if selected_document is None:
+            return error
         self._on_step = on_step
 
-        messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+        messages = [{"role": "system", "content": SYSTEM_PROMPT
+                + "\n\nIMPORTANT: The currently selected document is "
+                + selected_document["original_filename"]
+                + ". Its ID is "
+                + selected_document["id"]
+                + ". You MUST use only this document for searching, "
+                  "summarization and quiz generation. Never switch to another document."
+                  }]
 
         for message in history or []:
             if message.get("role") in ("user", "assistant"):
