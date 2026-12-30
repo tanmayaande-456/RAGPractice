@@ -304,7 +304,7 @@ class DocumentAgent:
                     },
                     {"role": "user", "content": batch},
                 ],
-                reasoning_format="hidden",
+                include_reasoning=False,
             )
             partial_summaries.append(response.choices[0].message.content or "")
 
@@ -326,7 +326,7 @@ class DocumentAgent:
                     },
                     {"role": "user", "content": combined},
                 ],
-                reasoning_format="hidden",
+                include_reasoning=False,
             )
             final_summary = response.choices[0].message.content or ""
 
@@ -700,7 +700,8 @@ class DocumentAgent:
                 messages=messages,
                 tools=TOOLS,
                 tool_choice="none" if is_last else "auto",
-                reasoning_format="hidden",
+                include_reasoning=False,
+                temperature=0.2
             )
 
             message = response.choices[0].message
